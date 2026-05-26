@@ -1,0 +1,20 @@
+# Node modules
+node_modules/
+
+# Local env files
+.env
+.env.local
+.env.production
+.env.development
+
+# Build directories
+dist/
+build/
+
+# IDE files
+.vscode/
+.idea/
+
+# System files
+.DS_Store
+Thumbs.db
