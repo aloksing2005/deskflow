@@ -32,7 +32,35 @@ app.use(cors({
 }));
 
 // Body parser
-app.use(express.json());
+app.use(express.text({ type: '*/*' }));
+app.use((req, res, next) => {
+  if (req.headers['content-type'] && req.headers['content-type'].includes('application/json')) {
+    if (req.body && typeof req.body === 'string') {
+      try {
+        req.body = JSON.parse(req.body);
+      } catch (err) {
+        console.log(`JSON parsing failed, attempting cleanup for double-escaped body...`);
+        try {
+          const cleaned = req.body
+            .replace(/\\n/g, '\n')
+            .replace(/\\r/g, '\r')
+            .replace(/\\t/g, '\t')
+            .replace(/\\"/g, '"');
+          req.body = JSON.parse(cleaned);
+          console.log('Successfully parsed body after escaping cleanup!');
+        } catch (innerErr) {
+          console.error('JSON Parse error captured after cleaning:', innerErr.message);
+          return res.status(400).json({
+            success: false,
+            message: 'Malformed JSON body',
+            error: innerErr.message
+          });
+        }
+      }
+    }
+  }
+  next();
+});
 
 // Request logger for debugging transitions
 app.use((req, res, next) => {
